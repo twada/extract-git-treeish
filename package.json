@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@power-assert/node": "^0.7.2",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "neostandard": "^0.14.1",
     "rimraf": "^6.0.0",
     "typescript": "^5.9.0"
