@@ -44,6 +44,26 @@ This package is released through a hardened, tokenless pipeline:
 5. **Verify**: the provenance section appears on the npm package page, and
    `npm audit signatures` reports a verified attestation in a consumer project.
 
+## Changing workflows
+
+Actions are referenced by tag in the workflows, and the commits that actually
+run are pinned in `.github/workflows/actions.lock`
+([workflow lockfile](https://github.com/github/gh-actions-lock)). The
+repository policy "Require lockfile" refuses to start a workflow that uses an
+action missing from the lockfile.
+
+- After adding a workflow or changing any `uses:` line, regenerate the lockfile
+  and commit it together with the workflow change:
+
+  ```bash
+  gh actions-lock            # update .github/workflows/actions.lock
+  git diff                   # always read the diff of workflows and actions.lock
+  gh actions-lock --verify
+  ```
+
+- Dependabot updates the workflow and the lockfile in the same PR.
+- Never delete or hand-edit the lockfile to silence an error.
+
 ## Precautions
 
 - **Do not sign in to npm with a recovery code before a release.** npm blocks
@@ -66,6 +86,7 @@ This package is released through a hardened, tokenless pipeline:
 | Where | What |
 |-------|------|
 | `.github/workflows/release.yml` | release-please job + publish job (environment `npm`, OIDC, `npm stage publish`). Uses Node.js 26 and its bundled npm (no reinstall), with caching disabled |
+| `.github/workflows/actions.lock` / `.github/workflows/actions-lock.yml` | workflow lockfile pinning every action to a commit, and the CI job that verifies it |
 | `release-please-config.json` / `.release-please-manifest.json` | release-please manifest-mode configuration (`include-component-in-tag: false` keeps `vX.Y.Z` tags) |
 | npm package settings | Trusted Publisher: repo `twada/extract-git-treeish`, workflow `release.yml`, environment `npm`, allowed action `npm stage publish` only. Publishing access: 2FA required, tokens disallowed |
-| GitHub repo settings | Environment `npm` (required reviewer, deployment branch `main`), immutable releases enabled, read-only default workflow permissions |
+| GitHub repo settings | Environment `npm` (required reviewer, deployment branch `main`), immutable releases enabled, read-only default workflow permissions, Actions policy "Require lockfile" active, squash merge with PR title and description as the commit message |
