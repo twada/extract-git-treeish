@@ -32,6 +32,7 @@ jobs:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    cache-mode: none         # never read or write caches in the release build (cache poisoning mitigation)
     environment:
       name: npm              # must match the Environment name of the npm Trusted Publisher
     permissions:
@@ -46,15 +47,17 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '26'
           registry-url: 'https://registry.npmjs.org'
-          # deliberately no dependency caching in the release build (cache poisoning mitigation)
+          package-manager-cache: false
 
-      - name: Install npm with staged publishing + OIDC support
-        # exact-pinned on purpose; review manually when bumping
-        run: npm install -g npm@11.15.0 # zizmor: ignore[adhoc-packages]
+      - name: Verify bundled npm supports staged publishing (>= 11.15.0)
+        # use the npm bundled with Node.js as-is; do not reinstall npm in the release build
+        run: |
+          npm --version
+          node -e "const [a,b]=process.argv[1].split('.').map(Number); process.exit(a>11||(a===11&&b>=15)?0:1)" "$(npm --version)"
 
       - name: Install dependencies
         run: npm ci --ignore-scripts

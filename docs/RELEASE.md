@@ -37,10 +37,18 @@ This package is released through a hardened, tokenless pipeline:
    npm stage approve <stage-id>
    ```
 
+   npm scans the staged package first; approval is rejected until the scan
+   has finished (`npm stage view` shows the status), so wait and retry.
    CLI access requires `npm login` first (a 2-hour session; long-lived tokens
    no longer exist). Alternatively, approve on npmjs.com → Staged Packages.
 5. **Verify**: the provenance section appears on the npm package page, and
    `npm audit signatures` reports a verified attestation in a consumer project.
+
+## Precautions
+
+- **Do not sign in to npm with a recovery code before a release.** npm blocks
+  publishing (including staged approval) for 72 hours after a recovery-code
+  sign-in. Keep a second security key or passkey registered instead.
 
 ## Recovery
 
@@ -57,7 +65,7 @@ This package is released through a hardened, tokenless pipeline:
 
 | Where | What |
 |-------|------|
-| `.github/workflows/release.yml` | release-please job + publish job (environment `npm`, OIDC, `npm stage publish`) |
+| `.github/workflows/release.yml` | release-please job + publish job (environment `npm`, OIDC, `npm stage publish`). Uses Node.js 26 and its bundled npm (no reinstall), with caching disabled |
 | `release-please-config.json` / `.release-please-manifest.json` | release-please manifest-mode configuration (`include-component-in-tag: false` keeps `vX.Y.Z` tags) |
 | npm package settings | Trusted Publisher: repo `twada/extract-git-treeish`, workflow `release.yml`, environment `npm`, allowed action `npm stage publish` only. Publishing access: 2FA required, tokens disallowed |
 | GitHub repo settings | Environment `npm` (required reviewer, deployment branch `main`), immutable releases enabled, read-only default workflow permissions |
