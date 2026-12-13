@@ -83,5 +83,7 @@ approval. See [docs/RELEASE.md](docs/RELEASE.md) for the runbook.
 
 - **Never run `npm publish` locally** — publishing only happens through
   `.github/workflows/release.yml`
+- After changing any `uses:` line in `.github/workflows/`, run `gh actions-lock`
+  and commit the updated `.github/workflows/actions.lock` in the same change
 - Commit types matter: `fix:`/`feat:`/breaking changes trigger releases;
   use `chore:`/`ci:`/`docs:` for non-releasable changes
