@@ -75,9 +75,8 @@ function extract ({ treeIsh, dest, gitProjectRoot, spawnOptions }: ExtractArgume
         prepareDestDir(dest).then(() => {
           const gitArchive = spawn('git', ['archive', treeIsh], sOpts);
           gitArchive.on('error', reject);
-          gitArchive.stdout.pipe(tarX({ C: dest }))
-            .on('error', reject)
-            .on('close', (_code: number, _signal: NodeJS.Signals) => resolve({ treeIsh, dir: dest }));
+          tarX({ input: gitArchive.stdout, cwd: dest })
+            .then(() => resolve({ treeIsh, dir: dest }), reject);
         }, reject);
       }, reject);
     });
