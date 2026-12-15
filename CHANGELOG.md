@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.4](https://github.com/twada/extract-git-treeish/compare/v4.0.3...v4.0.4) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** upgrade tar to v8 ([#53](https://github.com/twada/extract-git-treeish/issues/53)) ([d105f7d](https://github.com/twada/extract-git-treeish/commit/d105f7df248ab2d4c2b19715107727736736652d))
+
 ## [4.0.3](https://github.com/twada/extract-git-treeish/compare/v4.0.2...v4.0.3) (2026-08-24)
 
 
