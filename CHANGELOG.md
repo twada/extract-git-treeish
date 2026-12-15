@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.5](https://github.com/twada/extract-git-treeish/compare/v4.0.4...v4.0.5) (2026-12-15)
+
+
+### Bug Fixes
+
+* reject when git archive fails instead of trusting its partial output ([#56](https://github.com/twada/extract-git-treeish/issues/56)) ([a415b50](https://github.com/twada/extract-git-treeish/commit/a415b508e1a6da53a1f5d8bca6186f350317f77e))
+
 ## [4.0.4](https://github.com/twada/extract-git-treeish/compare/v4.0.3...v4.0.4) (2026-12-15)
 
 
