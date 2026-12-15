@@ -61,6 +61,15 @@ describe('`extract({ treeIsh, dest, [gitProjectRoot], [spawnOptions] })`: Extrac
         });
       });
     });
+    describe('when `treeIsh` exists but `git archive` fails on it (e.g. it names a blob, not a tree):', () => {
+      it('reject with Error describing the `git archive` failure', () => {
+        return extract({ treeIsh: 'initial:package.json', dest: targetDir }).then(shouldNotBeResolved, (err) => {
+          assert(err);
+          // the exit code and the message after it are git's own and may vary by version or locale
+          assert.match(err.message, /^git archive exited with code \d+ \[initial:package\.json\]: \S/);
+        });
+      });
+    });
   });
 
   describe('`dest`(string) is a directory path which `extract` going to extract tree-ish content', () => {
