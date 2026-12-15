@@ -74,8 +74,26 @@ function extract ({ treeIsh, dest, gitProjectRoot, spawnOptions }: ExtractArgume
         }
         prepareDestDir(dest).then(() => {
           const gitArchive = spawn('git', ['archive', treeIsh], sOpts);
-          gitArchive.on('error', reject);
-          tarX({ input: gitArchive.stdout, cwd: dest })
+          let stderr = '';
+          gitArchive.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk; });
+          // a failed `git archive` yields an empty or truncated archive, which tar may accept
+          const archived = new Promise<void>((resolve, reject) => {
+            gitArchive.on('error', reject);
+            gitArchive.on('close', (code, signal) => {
+              if (code === 0) {
+                resolve();
+              } else {
+                const reason = code === null ? `was killed by ${signal}` : `exited with code ${code}`;
+                const detail = stderr.trim();
+                reject(new Error(`git archive ${reason} [${treeIsh}]${detail ? `: ${detail}` : ''}`));
+              }
+            });
+          });
+          const extracted = tarX({ input: gitArchive.stdout, cwd: dest });
+          // report the git failure rather than the tar error it causes
+          extracted.catch(() => {});
+          archived
+            .then(() => extracted)
             .then(() => resolve({ treeIsh, dir: dest }), reject);
         }, reject);
       }, reject);
