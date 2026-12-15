@@ -65,7 +65,8 @@ describe('`extract({ treeIsh, dest, [gitProjectRoot], [spawnOptions] })`: Extrac
       it('reject with Error describing the `git archive` failure', () => {
         return extract({ treeIsh: 'initial:package.json', dest: targetDir }).then(shouldNotBeResolved, (err) => {
           assert(err);
-          assert(err.message.startsWith('git archive exited with code 128 [initial:package.json]: fatal: not a tree object'));
+          // the exit code and the message after it are git's own and may vary by version or locale
+          assert.match(err.message, /^git archive exited with code \d+ \[initial:package\.json\]: \S/);
         });
       });
     });

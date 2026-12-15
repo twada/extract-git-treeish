@@ -89,12 +89,26 @@ function extract ({ treeIsh, dest, gitProjectRoot, spawnOptions }: ExtractArgume
               }
             });
           });
-          const extracted = tarX({ input: gitArchive.stdout, cwd: dest });
-          // report the git failure rather than the tar error it causes
-          extracted.catch(() => {});
-          archived
-            .then(() => extracted)
-            .then(() => resolve({ treeIsh, dir: dest }), reject);
+          // when tar gives up before git has finished sending, tar is the cause:
+          // stop git (it may be blocked on the pipe) and report the tar error
+          let tarGaveUp = false;
+          const extracted = tarX({ input: gitArchive.stdout, cwd: dest }).catch((err: unknown) => {
+            if (!gitArchive.stdout.readableEnded) {
+              tarGaveUp = true;
+              gitArchive.kill();
+            }
+            throw err;
+          });
+          // otherwise report the git failure rather than the tar error it causes
+          Promise.allSettled([archived, extracted]).then(([git, tar]) => {
+            if (tar.status === 'rejected' && (tarGaveUp || git.status === 'fulfilled')) {
+              reject(tar.reason);
+            } else if (git.status === 'rejected') {
+              reject(git.reason);
+            } else {
+              resolve({ treeIsh, dir: dest });
+            }
+          });
         }, reject);
       }, reject);
     });
