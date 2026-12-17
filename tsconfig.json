@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "outDir": "./dist",
+    "rootDir": "./src",
     "target": "esnext",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
@@ -15,7 +16,8 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "skipLibCheck": true,
-    "lib": ["esnext"]
+    "lib": ["esnext"],
+    "types": ["node"]
   },
   "include": ["./src/**/*.ts", "./src/**/*.mts"]
 }
