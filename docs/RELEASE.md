@@ -73,9 +73,12 @@ action missing from the lockfile.
 ## Recovery
 
 - **Publish job failed after the GitHub Release was created**: fix the workflow
-  on `main`, then re-run via Actions → Release → Run workflow (`workflow_dispatch`).
-  Re-running the failed job would reuse the old workflow definition, so use the
-  manual dispatch instead.
+  on `main`, then re-run via Actions → Release → Run workflow (`workflow_dispatch`)
+  with the release tag (e.g. `v4.0.6`) as input. Re-running the failed job would
+  reuse the old workflow definition, so use the manual dispatch instead.
+  The dispatch uses the workflow from `main` but builds and publishes the code
+  at the given tag, so a fix that must be in the package itself needs a new
+  release instead.
 - **Bad staged package**: `npm stage reject <stage-id>`. The GitHub Release and
   tag already exist and are immutable — accept the version gap and release the
   next number.
