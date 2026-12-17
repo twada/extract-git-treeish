@@ -46,7 +46,9 @@ function mandatoryString (argName: string, actualArg: any): asserts actualArg is
   }
 }
 function optionalString (argName: string, actualArg: any): asserts actualArg is string | undefined {
-  typeof actualArg !== 'undefined' && mandatoryString(argName, actualArg);
+  if (typeof actualArg !== 'undefined') {
+    mandatoryString(argName, actualArg);
+  }
 }
 
 type ExtractArguments = {
