@@ -11,7 +11,8 @@ const __dirname = dirname(__filename);
 
 const touchSync = (file: string) => fs.closeSync(fs.openSync(file, 'w'));
 const zf = (n: number, len = 2) => String(n).padStart(len, '0');
-const ymd = (d = new Date()) => `${d.getFullYear()}${zf(d.getMonth() + 1)}${zf(d.getDate())}${zf(d.getHours())}${zf(d.getMinutes())}${zf(d.getSeconds())}${zf(d.getMilliseconds(), 3)}`;
+const ymd = (d = new Date()) =>
+  `${d.getFullYear()}${zf(d.getMonth() + 1)}${zf(d.getDate())}${zf(d.getHours())}${zf(d.getMinutes())}${zf(d.getSeconds())}${zf(d.getMilliseconds(), 3)}`;
 const shouldNotBeRejected = (args: any) => {
   console.error(args);
   assert(false, 'should not be rejected');
@@ -153,18 +154,24 @@ describe('`extract({ treeIsh, dest, [gitProjectRoot], [spawnOptions] })`: Extrac
     });
     describe('when specified `gitProjectRoot` is not a git repository (or any of the parent directories):', () => {
       it('returns `Promise` which will reject with Error', () => {
-        return extract({ treeIsh: 'initial', dest: targetDir, gitProjectRoot: tmpdir() }).then(shouldNotBeResolved, (err) => {
-          assert(err);
-          assert(err.message === 'Specified <tree-ish> does not exist [initial]');
-        });
+        return extract({ treeIsh: 'initial', dest: targetDir, gitProjectRoot: tmpdir() }).then(
+          shouldNotBeResolved,
+          (err) => {
+            assert(err);
+            assert(err.message === 'Specified <tree-ish> does not exist [initial]');
+          }
+        );
       });
     });
     describe('when specified `gitProjectRoot` is pointing to directory that does not exist:', () => {
       it('returns `Promise` which will reject with Error', () => {
-        return extract({ treeIsh: 'initial', dest: targetDir, gitProjectRoot: join(tmpdir(), ymd()) }).then(shouldNotBeResolved, (err) => {
-          assert(err);
-          assert(err instanceof Error);
-        });
+        return extract({ treeIsh: 'initial', dest: targetDir, gitProjectRoot: join(tmpdir(), ymd()) }).then(
+          shouldNotBeResolved,
+          (err) => {
+            assert(err);
+            assert(err instanceof Error);
+          }
+        );
       });
     });
   });
