@@ -81,10 +81,5 @@
     "builtin": true,
     "es2022": true,
     "node": true
-  },
-  "globals": {
-    "document": "readonly",
-    "navigator": "readonly",
-    "window": "readonly"
   }
 }

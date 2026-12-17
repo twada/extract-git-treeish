@@ -70,7 +70,8 @@ The codebase follows a simple, focused architecture:
 
 - oxlint (`.oxlintrc.json`, rules ported from neostandard) and oxfmt
   (`.oxfmtrc.json`) for TypeScript files under `src`, with the same
-  configuration as japanese-numerals-to-bigint
+  configuration as japanese-numerals-to-bigint except for its browser
+  globals, which this Node-only library does not need
 - Always run `npm run lint` after making code changes
 
 ## TypeScript Configuration
