@@ -9,7 +9,7 @@ const prepareDestDir = (dir: string) => {
     readdir(dir, (err, files) => {
       if (err) {
         if (err.code === 'ENOENT') {
-          mkdir(dir, { recursive: true }, (e) => e ? reject(e) : resolve());
+          mkdir(dir, { recursive: true }, (e) => (e ? reject(e) : resolve()));
         } else {
           reject(err);
         }
@@ -39,27 +39,29 @@ const findGitProjectRoot = (from = process.cwd()) => {
     });
   });
 };
-const describe = (arg: any) => arg === null ? 'null' : 'type ' + typeof arg;
-function mandatoryString (argName: string, actualArg: any): asserts actualArg is string {
+const describe = (arg: any) => (arg === null ? 'null' : 'type ' + typeof arg);
+function mandatoryString(argName: string, actualArg: any): asserts actualArg is string {
   if (typeof actualArg !== 'string') {
     throw new TypeError(`The "${argName}" argument must be of type string. Received ${describe(actualArg)}`);
   }
 }
-function optionalString (argName: string, actualArg: any): asserts actualArg is string | undefined {
-  typeof actualArg !== 'undefined' && mandatoryString(argName, actualArg);
+function optionalString(argName: string, actualArg: any): asserts actualArg is string | undefined {
+  if (typeof actualArg !== 'undefined') {
+    mandatoryString(argName, actualArg);
+  }
 }
 
 type ExtractArguments = {
-  treeIsh: string,
-  dest: string,
-  gitProjectRoot?: string,
-  spawnOptions?: SpawnOptionsWithoutStdio
+  treeIsh: string;
+  dest: string;
+  gitProjectRoot?: string;
+  spawnOptions?: SpawnOptionsWithoutStdio;
 };
 type ExtractResult = {
-  treeIsh: string,
-  dir: string
+  treeIsh: string;
+  dir: string;
 };
-function extract ({ treeIsh, dest, gitProjectRoot, spawnOptions }: ExtractArguments): Promise<ExtractResult> {
+function extract({ treeIsh, dest, gitProjectRoot, spawnOptions }: ExtractArguments): Promise<ExtractResult> {
   mandatoryString('treeIsh', treeIsh);
   mandatoryString('dest', dest);
   optionalString('gitProjectRoot', gitProjectRoot);
@@ -75,7 +77,9 @@ function extract ({ treeIsh, dest, gitProjectRoot, spawnOptions }: ExtractArgume
         prepareDestDir(dest).then(() => {
           const gitArchive = spawn('git', ['archive', treeIsh], sOpts);
           let stderr = '';
-          gitArchive.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk; });
+          gitArchive.stderr.setEncoding('utf8').on('data', (chunk: string) => {
+            stderr += chunk;
+          });
           // a failed `git archive` yields an empty or truncated archive, which tar may accept
           const archived = new Promise<void>((resolve, reject) => {
             gitArchive.on('error', reject);
@@ -116,11 +120,11 @@ function extract ({ treeIsh, dest, gitProjectRoot, spawnOptions }: ExtractArgume
 }
 
 type ExistsArguments = {
-  treeIsh: string,
-  gitProjectRoot?: string,
-  spawnOptions?: SpawnOptionsWithoutStdio
+  treeIsh: string;
+  gitProjectRoot?: string;
+  spawnOptions?: SpawnOptionsWithoutStdio;
 };
-function exists ({ treeIsh, gitProjectRoot, spawnOptions }: ExistsArguments): Promise<boolean> {
+function exists({ treeIsh, gitProjectRoot, spawnOptions }: ExistsArguments): Promise<boolean> {
   mandatoryString('treeIsh', treeIsh);
   optionalString('gitProjectRoot', gitProjectRoot);
   const found = gitProjectRoot ? Promise.resolve(gitProjectRoot) : findGitProjectRoot();
@@ -134,7 +138,4 @@ function exists ({ treeIsh, gitProjectRoot, spawnOptions }: ExistsArguments): Pr
   });
 }
 
-export {
-  extract,
-  exists
-};
+export { extract, exists };

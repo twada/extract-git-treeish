@@ -8,7 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const zf = (n: number, len = 2) => String(n).padStart(len, '0');
-const ymd = (d = new Date()) => `${d.getFullYear()}${zf(d.getMonth() + 1)}${zf(d.getDate())}${zf(d.getHours())}${zf(d.getMinutes())}${zf(d.getSeconds())}${zf(d.getMilliseconds(), 3)}`;
+const ymd = (d = new Date()) =>
+  `${d.getFullYear()}${zf(d.getMonth() + 1)}${zf(d.getDate())}${zf(d.getHours())}${zf(d.getMinutes())}${zf(d.getSeconds())}${zf(d.getMilliseconds(), 3)}`;
 const shouldNotBeRejected = (args: any) => {
   console.error(args);
   assert(false, 'should not be rejected');
@@ -77,10 +78,13 @@ describe('`exists({ treeIsh, [gitProjectRoot], [spawnOptions] })`: Inquires for 
     });
     describe('when specified `gitProjectRoot` is pointing to directory that does not exist:', () => {
       it('returns `Promise` which will reject with Error', () => {
-        return exists({ treeIsh: 'initial', gitProjectRoot: join(tmpdir(), ymd()) }).then(shouldNotBeResolved, (err) => {
-          assert(err);
-          assert(err instanceof Error);
-        });
+        return exists({ treeIsh: 'initial', gitProjectRoot: join(tmpdir(), ymd()) }).then(
+          shouldNotBeResolved,
+          (err) => {
+            assert(err);
+            assert(err instanceof Error);
+          }
+        );
       });
     });
   });
