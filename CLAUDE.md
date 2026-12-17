@@ -16,7 +16,7 @@ The library is written in TypeScript and distributed as a pure ESM package requi
 # Install dependencies
 npm install
 
-# Run tests (linting + unit tests on TypeScript source)
+# Run tests (linting + type checking + unit tests on TypeScript source)
 npm test
 
 # Run only unit tests on TypeScript source
@@ -28,10 +28,10 @@ npm run compile
 # Full rebuild (clean + lint + compile + test distribution)
 npm run rebuild
 
-# Lint code
+# Lint with oxlint and check formatting with oxfmt
 npm run lint
 
-# Fix linting issues
+# Fix lint issues and format with oxfmt
 npm run lint:fix
 
 # Test compiled distribution files
@@ -65,6 +65,13 @@ The codebase follows a simple, focused architecture:
 - Automatically finds git project root by traversing up directories
 - Comprehensive input validation and error handling
 - All functions return Promises and use async/await internally
+
+## Code Quality Tools
+
+- oxlint (`.oxlintrc.json`, rules ported from neostandard) and oxfmt
+  (`.oxfmtrc.json`) for TypeScript files under `src`, with the same
+  configuration as japanese-numerals-to-bigint
+- Always run `npm run lint` after making code changes
 
 ## TypeScript Configuration
 
