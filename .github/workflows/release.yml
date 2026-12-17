@@ -8,6 +8,11 @@ on:
   # release-please has already created the GitHub Release and tag
   # (re-running the failed job would reuse the old workflow definition)
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to publish (e.g. v4.0.6)'
+        required: true
+        type: string
 
 permissions: {}   # zero default permissions; grant per job
 
@@ -42,6 +47,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
+          # build the released tag, not whatever main points to now, so that
+          # the package and its provenance match the tag and the changelog
+          ref: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
           # full history: tests depend on git history and tags
           fetch-depth: 0
           persist-credentials: false
